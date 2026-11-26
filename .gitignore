@@ -1,3 +1,6 @@
 .DS_Store
 Thumbs.db
 *.log
+
+# The full-length camera summary is hosted in GitHub Releases.
+assets/e5f6ef6db6d7e152cb21.mp4
