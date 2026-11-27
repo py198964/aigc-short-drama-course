@@ -9,7 +9,7 @@
   $$('#sidebar nav a, .brand').forEach(a => a.addEventListener('click', () => setMenu(false)));
   $('#print-button').addEventListener('click', () => window.print());
   const printStates = new Map();
-  window.addEventListener('beforeprint', () => { $$('.prompt').forEach(d => { printStates.set(d, d.open); d.open = true; }); });
+  window.addEventListener('beforeprint', () => { $$('.prompt, .model-card').forEach(d => { printStates.set(d, d.open); d.open = true; }); });
   window.addEventListener('afterprint', () => { printStates.forEach((open, d) => { d.open = open; }); printStates.clear(); });
   const toast = $('#copy-toast'); let toastTimer;
   function announce(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2300); }
@@ -27,8 +27,12 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); $('#search-results').hidden = true; } });
   $$('video').forEach(video => video.addEventListener('play', () => $$('video').forEach(other => { if (other !== video && !other.paused) other.pause(); })));
   const search = $('#course-search'), results = $('#search-results');
+  function revealModel(id) { const el=document.getElementById(id); if(el?.classList.contains('model-card'))el.open=true; }
+  $$('.model-index a').forEach(a=>a.addEventListener('click',()=>revealModel(a.hash.slice(1))));
+  addEventListener('hashchange',()=>revealModel(location.hash.slice(1)));
+  revealModel(location.hash.slice(1));
   const index = $$('.searchable').map(el => {
-    const clone = el.cloneNode(true); if (el.classList.contains('knowledge-section')) clone.querySelectorAll('.case-card').forEach(n => n.remove());
+    const clone = el.cloneNode(true); if (el.classList.contains('knowledge-section')) clone.querySelectorAll('.case-card, .model-card').forEach(n => n.remove());
     return {id:el.id,title:el.dataset.searchTitle,text:clone.textContent.toLowerCase()};
   });
   let searchTimer;
@@ -36,7 +40,7 @@
     const q = search.value.trim().toLowerCase(); results.replaceChildren(); if (!q) { results.hidden = true; return; }
     const matches = index.filter(item => q.split(/\s+/).every(word => item.text.includes(word))).sort((a,b) => Number(b.title.toLowerCase().includes(q)) - Number(a.title.toLowerCase().includes(q)));
     const info = document.createElement('p'); info.textContent = matches.length ? `找到 ${matches.length} 项${matches.length>40?'，显示前 40 项':''}` : '没有找到对应内容'; results.append(info);
-    matches.slice(0,40).forEach(item => { const a=document.createElement('a'); a.href='#'+item.id; a.textContent=item.title; a.addEventListener('click',()=>{ setMenu(false); results.hidden=true; const target=document.getElementById(item.id); target.classList.remove('flash-target'); requestAnimationFrame(()=>target.classList.add('flash-target')); }); results.append(a); }); results.hidden=false;
+    matches.slice(0,40).forEach(item => { const a=document.createElement('a'); a.href='#'+item.id; a.textContent=item.title; a.addEventListener('click',()=>{ setMenu(false); results.hidden=true; revealModel(item.id); const target=document.getElementById(item.id); target.classList.remove('flash-target'); requestAnimationFrame(()=>target.classList.add('flash-target')); }); results.append(a); }); results.hidden=false;
   },150); });
   search.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=$('a',results);if(first)first.click();}});
   const navLinks=$$('#sidebar a[data-chapter]');
